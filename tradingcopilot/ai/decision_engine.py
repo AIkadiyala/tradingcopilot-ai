@@ -16,8 +16,15 @@ from .scoring import (
     score_patterns
 )
 
+  
 
-def calculate_decision(df, ticker: str, levels: dict, market: dict, patterns: list) -> dict:
+def generate_decision(
+    df,
+    levels: dict,
+    market: dict,
+    patterns: list,
+    ticker: str = ""
+) -> dict:
     """
     Calculate AI decision based on all indicators.
     
@@ -248,3 +255,9 @@ def generate_explanation(decision: dict) -> list:
         explanation.append(("[WARN]", f"Negative pattern: {breakdown['patterns']['signal']}"))
     
     return explanation
+
+# =====================================================
+# Backward Compatibility
+# =====================================================
+
+calculate_decision = generate_decision
