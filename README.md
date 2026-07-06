@@ -1,49 +1,25 @@
-# TradingCopilot AI v1
+# TradingCopilot AI
 
-Phase 1 starter project for ticker analysis + ChatGPT explanation.
+## Features
 
-## What v1 does
+- EMA21
+- RSI
+- Volume
+- Market Structure
+- Support/Resistance
+- AI Decision Engine
+- Trade Planning
 
-- Pulls OHLCV price data
-- Calculates EMA8, EMA21, EMA50, RSI, MACD
-- Finds support and resistance
-- Detects basic bullish RSI divergence
-- Generates entry, stop, target, risk/reward, and confidence score
-- Uses ChatGPT/OpenAI API for plain-English explanation when `OPENAI_API_KEY` is configured
-- Includes an optional MCP server tool named `analyze_ticker`
+## Roadmap
 
-## Install
+### Version 2
 
-```bash
-python -m venv .venv
-source .venv/bin/activate  # macOS/Linux
-# .venv\Scripts\activate  # Windows
-pip install -r requirements.txt
-cp .env.example .env
-```
+- Multi-Timeframe AI
 
-Add your OpenAI API key to `.env`.
+### Version 3
 
-## Run dashboard
+- Smart Money Concepts
 
-```bash
-streamlit run app.py
-```
+### Version 4
 
-Then enter a ticker like `NVDA`, `TSLA`, `SPY`, or `AAPL`.
-
-## Run MCP server
-
-```bash
-python -m tradingcopilot.mcp_server.server
-```
-
-Connect your MCP-compatible desktop client to this local server.
-
-## TradingView integration note
-
-This first version does not control TradingView Desktop directly yet. It gives you the analysis engine and ChatGPT setup generator first. The next step is adding TradingView Desktop/browser automation using Playwright or PyAutoGUI, or using TradingView alerts/webhooks to send live signals into this project.
-
-## Educational disclaimer
-
-This project is for learning and research only. It is not financial advice and does not guarantee profitable trades.
+- Options Flow AI

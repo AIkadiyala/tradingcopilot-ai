@@ -1,52 +1,242 @@
 import streamlit as st
-import plotly.graph_objects as go
+
+# ==========================================================
+# Analysis
+# ==========================================================
+
 from tradingcopilot.analysis.data import load_ohlcv
 from tradingcopilot.analysis.indicators import add_indicators
 from tradingcopilot.analysis.levels import find_support_resistance
 from tradingcopilot.analysis.divergence import detect_rsi_divergence
-from tradingcopilot.analysis.trade_setup import build_trade_setup
-from tradingcopilot.ai.explain import explain_setup
+from tradingcopilot.analysis.market_structure import classify_market_structure
+from tradingcopilot.analysis.trendlines import detect_trendlines
+from tradingcopilot.analysis.patterns import detect_patterns
 
-st.set_page_config(page_title="TradingCopilot AI v1", layout="wide")
-st.title("TradingCopilot AI v1")
-st.caption("Phase 1: ticker analysis, RSI/MACD/EMA, support/resistance, divergence, and trade setup draft.")
+# ==========================================================
+# Indicator Engine
+# ==========================================================
+
+from tradingcopilot.indicators.signal_engine import run_signal_engine
+
+# ==========================================================
+# AI Engine
+# ==========================================================
+
+from tradingcopilot.ai.decision_engine import (
+    generate_decision,
+    generate_explanation,
+)
+
+from tradingcopilot.ai.consensus import calculate_consensus
+from tradingcopilot.ai.alignment import calculate_alignment
+from tradingcopilot.ai.confidence import calculate_confidence
+from tradingcopilot.ai.ai_summary import build_summary
+from tradingcopilot.ai.trade_plan import generate_trade_plan
+
+# ==========================================================
+# UI
+# ==========================================================
+
+from tradingcopilot.ui.indicator_engine import render_indicator_engine
+
+from tradingcopilot.ui import (
+    render_command_center,
+    render_multi_timeframe,
+    render_summary,
+    render_trade_plan,
+    render_chart,
+    render_patterns,
+    render_market_structure,
+    render_ai_analysis,
+)
+
+# ==========================================================
+# Page Configuration
+# ==========================================================
+
+st.set_page_config(
+    page_title="TradingCopilot AI v2",
+    layout="wide",
+)
+
+st.title("TRADINGCOPILOT AI v2")
+st.caption("Institutional AI Trading Assistant")
+
+# ==========================================================
+# User Inputs
+# ==========================================================
 
 col1, col2, col3 = st.columns(3)
+
 with col1:
-    ticker = st.text_input("Ticker", "NVDA").upper().strip()
+    ticker = st.text_input(
+        "Ticker",
+        "NVDA"
+    ).upper()
+
 with col2:
-    period = st.selectbox("Lookback", ["3mo", "6mo", "1y", "2y"], index=2)
+    period = st.selectbox(
+        "Period",
+        [
+            "1y",
+            "6mo",
+            "3mo",
+            "1mo",
+        ],
+        index=0,
+    )
+
 with col3:
-    interval = st.selectbox("Timeframe", ["1d", "1h", "30m", "15m", "5m"], index=0)
+    interval = st.selectbox(
+        "Timeframe",
+        [
+            "1d",
+            "1h",
+            "30m",
+            "15m",
+            "5m",
+        ],
+        index=0,
+    )
+
+# ==========================================================
+# Analyze
+# ==========================================================
 
 if st.button("Analyze", type="primary"):
+
     try:
-        df = load_ohlcv(ticker, period=period, interval=interval)
+
+        # ==================================================
+        # Load Market Data
+        # ==================================================
+
+        df = load_ohlcv(
+            ticker=ticker,
+            period=period,
+            interval=interval,
+        )
+
+        # ==================================================
+        # Technical Indicators
+        # ==================================================
+
         df = add_indicators(df)
+
         levels = find_support_resistance(df)
-        div = detect_rsi_divergence(df)
-        setup = build_trade_setup(ticker, df, levels, div)
-        explanation = explain_setup(setup)
 
-        fig = go.Figure()
-        fig.add_trace(go.Candlestick(x=df.index, open=df["Open"], high=df["High"], low=df["Low"], close=df["Close"], name=ticker))
-        fig.add_trace(go.Scatter(x=df.index, y=df["EMA21"], name="EMA21"))
-        for s in levels["support"][:3]:
-            fig.add_hline(y=s, line_dash="dot", annotation_text=f"Support {s:.2f}")
-        for r in levels["resistance"][:3]:
-            fig.add_hline(y=r, line_dash="dot", annotation_text=f"Resistance {r:.2f}")
-        fig.update_layout(height=600, xaxis_rangeslider_visible=False)
-        st.plotly_chart(fig, use_container_width=True)
+        divergence = detect_rsi_divergence(df)
 
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("Bias", setup["bias"])
-        c2.metric("Entry", setup["entry"])
-        c3.metric("Stop", setup["stop"])
-        c4.metric("Risk/Reward", setup["risk_reward"])
+        market = classify_market_structure(df)
 
-        st.subheader("Trade Setup")
-        st.json(setup)
-        st.subheader("AI Explanation")
-        st.write(explanation)
+        trendlines = detect_trendlines(df)
+
+        patterns = detect_patterns(df)
+
+        # ==================================================
+        # Indicator Intelligence Engine
+        # ==================================================
+
+        signal_results = run_signal_engine(
+            df=df,
+            market=market,
+        )
+
+        # ==================================================
+        # AI Decision Engine
+        # ==================================================
+
+        decision = generate_decision(
+            df=df,
+            levels=levels,
+            market=market,
+            patterns=patterns,
+            ticker=ticker,
+        )
+
+        consensus = calculate_consensus(
+            decision
+        )
+
+        alignment = calculate_alignment(
+            {
+                "Current": decision
+            }
+        )
+
+        confidence = calculate_confidence(
+            decision,
+            consensus,
+            alignment,
+        )
+
+        summary_lines = build_summary(
+            decision,
+            consensus,
+            alignment,
+            confidence,
+        )
+
+        explanation_lines = generate_explanation(
+            decision
+        )
+
+        setup = generate_trade_plan(
+            df,
+            levels,
+            decision,
+        )
+
+        # ==================================================
+        # Render Dashboard
+        # ==================================================
+
+        render_command_center(
+            decision,
+            consensus,
+            alignment,
+            confidence,
+            market,
+        )
+
+        render_indicator_engine(
+            signal_results
+        )
+
+        render_multi_timeframe(
+            consensus,
+            alignment,
+        )
+
+        render_summary(
+            summary_lines
+        )
+
+        render_trade_plan(
+            setup
+        )
+
+        render_chart(
+            df,
+            trendlines,
+            levels,
+            market,
+            ticker,
+        )
+
+        render_patterns(
+            patterns
+        )
+
+        render_market_structure(
+            market
+        )
+
+        render_ai_analysis(
+            explanation_lines,
+            decision,
+        )
+
     except Exception as e:
-        st.error(str(e))
+
+        st.exception(e)
